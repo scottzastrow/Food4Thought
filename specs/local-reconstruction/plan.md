@@ -60,9 +60,9 @@ Node floor is derived from actual API usage.
 | `USDA_FDC_API_KEY` | Optional | Nutrition uses labeled approximate generic estimates or "unavailable" |
 | `VISION_PROVIDER` | Optional | Deterministic stub vision provider (no external calls) |
 | `OPENAI_API_KEY` | Optional | Required only when `VISION_PROVIDER=openai` and/or `USDA_MATCH_SELECTOR=openai` |
-| `OPENAI_VISION_MODEL` | Optional | Defaults to `gpt-4.1-mini` |
+| `OPENAI_VISION_MODEL` | Optional | Defaults to `gpt-6-luna` |
 | `USDA_MATCH_SELECTOR` | Optional | Deterministic stub selector abstains; name-search candidates still stored |
-| `OPENAI_MATCH_MODEL` | Optional | Defaults to `gpt-4.1-mini` |
+| `OPENAI_MATCH_MODEL` | Optional | Defaults to `gpt-6-luna` |
 | `ADMIN_REVIEW_TOKEN` | Optional | `/admin/food-mappings` review UI disabled |
 | `INNGEST_EVENT_KEY` / `INNGEST_SIGNING_KEY` | Optional locally; **required for Inngest Cloud** | Local dev server works without them |
 | `RESTAURANT_NUTRITION_API_BASE_URL` / `RESTAURANT_NUTRITION_API_KEY` | Optional | Restaurant lookup treated as offline; stub provider never matches |

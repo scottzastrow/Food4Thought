@@ -71,6 +71,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   globalThis.fetch = originalFetch;
   if (originalKey === undefined) {
     delete process.env.OPENAI_API_KEY;
@@ -80,6 +81,30 @@ afterEach(() => {
 });
 
 describe("OpenAiUsdaMatchSelector", () => {
+  it.each([undefined, "", "gpt-4.1-mini", "gpt-4.1-mini-2025-04-14", "gpt-6-luna"])(
+    "sends a single text-only Luna request for matching setting %s", async (model) => {
+      vi.stubEnv("OPENAI_MATCH_MODEL", model);
+      vi.stubEnv("OPENAI_VISION_MODEL", "custom-vision");
+      const request = vi.fn().mockResolvedValue(selectionsResponse([]));
+      globalThis.fetch = request;
+      await new OpenAiUsdaMatchSelector().selectMatches(STEAK_SETS, STEAKHOUSE);
+      expect(request).toHaveBeenCalledTimes(1);
+      const body = JSON.parse(request.mock.calls[0][1].body);
+      expect(body).toMatchObject({ model: "gpt-6-luna", reasoning: { effort: "none" }, store: false });
+      expect(body.input[0].content).toEqual([expect.objectContaining({ type: "input_text" })]);
+    },
+  );
+
+  it("preserves the independent match override without Luna-specific options", async () => {
+    vi.stubEnv("OPENAI_MATCH_MODEL", "custom-matcher");
+    const request = vi.fn().mockResolvedValue(selectionsResponse([]));
+    globalThis.fetch = request;
+    await new OpenAiUsdaMatchSelector().selectMatches(STEAK_SETS);
+    const body = JSON.parse(request.mock.calls[0][1].body);
+    expect(body.model).toBe("custom-matcher");
+    expect(body.reasoning).toBeUndefined();
+  });
+
   it("selects contextually plausible candidates using the full meal context", async () => {
     const fetchMock = vi.fn().mockResolvedValue(selectionsResponse([
       { ingredient: "grilled steak", fdcId: 171785, rationale: "Shoulder steak matches the visible grilled cut." },

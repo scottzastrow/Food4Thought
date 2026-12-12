@@ -43,6 +43,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   globalThis.fetch = originalFetch;
   if (originalKey === undefined) {
     delete process.env.OPENAI_API_KEY;
@@ -52,6 +53,30 @@ afterEach(() => {
 });
 
 describe("OpenAI vision adapter meal context", () => {
+  it.each([undefined, "", "gpt-4.1-mini", "gpt-4.1-mini-2025-04-14", "gpt-6-luna"])(
+    "sends one non-stored Luna image request for vision setting %s", async (model) => {
+      vi.stubEnv("OPENAI_VISION_MODEL", model);
+      vi.stubEnv("OPENAI_MATCH_MODEL", "custom-matcher");
+      const request = vi.fn().mockResolvedValue(openAiResponse(baseAnalysis));
+      globalThis.fetch = request;
+      await new OpenAiFoodVisionProvider().analyze("photo-id");
+      expect(request).toHaveBeenCalledTimes(1);
+      const body = JSON.parse(request.mock.calls[0][1].body);
+      expect(body).toMatchObject({ model: "gpt-6-luna", reasoning: { effort: "none" }, store: false });
+      expect(body.input[0].content[1]).toMatchObject({ type: "input_image", detail: "high" });
+    },
+  );
+
+  it("preserves a separate custom vision model without Luna-specific options", async () => {
+    vi.stubEnv("OPENAI_VISION_MODEL", "custom-vision");
+    const request = vi.fn().mockResolvedValue(openAiResponse(baseAnalysis));
+    globalThis.fetch = request;
+    await new OpenAiFoodVisionProvider().analyze("photo-id");
+    const body = JSON.parse(request.mock.calls[0][1].body);
+    expect(body.model).toBe("custom-vision");
+    expect(body.reasoning).toBeUndefined();
+  });
+
   it("parses meal-level context from the analysis response", async () => {
     globalThis.fetch = vi.fn().mockResolvedValue(openAiResponse({
       ...baseAnalysis,
