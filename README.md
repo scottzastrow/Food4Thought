@@ -88,6 +88,23 @@ external calls). To enable them locally:
 Users can still correct any ingredient name or pick a different USDA record from the assembled
 candidate list (`user_selected`) afterward.
 
+Both OpenAI adapters default to `gpt-6-luna`. Existing `gpt-4.1-mini` settings (including
+`gpt-4.1-mini-2025-04-14`) also use Luna. Other explicit model choices stay independent.
+
+#### Verify both AI providers
+
+With both providers enabled and the project key configured, run this from the project root.
+
+```sh
+node --import tsx scripts/verify-ai.ts
+```
+
+This opt-in check makes at most two billable OpenAI requests. It verifies that the vision
+adapter identifies a [public photo of a banana](scripts/fixtures/README.md) without a hint.
+The matching adapter must select the raw banana record from two fixed USDA candidates.
+The check stops if either feature is disabled or configured for a different model.
+It uses temporary storage and does not submit a scan, save a meal, or call USDA or Inngest.
+
 ## Testing
 
 ```powershell

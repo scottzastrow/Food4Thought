@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { foodModelOptions } from "../openai-model";
 import type { MealContext } from "../vision/provider";
 import { normalizeFoodDescription } from "./food-vocabulary";
 import type { IngredientUsdaCandidateSet } from "./meal-candidates";
@@ -169,7 +170,7 @@ export class OpenAiUsdaMatchSelector implements UsdaMatchSelector {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: process.env.OPENAI_MATCH_MODEL || "gpt-4.1-mini",
+          ...foodModelOptions(process.env.OPENAI_MATCH_MODEL),
           store: false,
           input: [{ role: "user", content: [{ type: "input_text", text: buildPrompt(sets, mealContext, description) }] }],
           text: { format: { type: "json_object" } },

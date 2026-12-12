@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { foodModelOptions } from "../openai-model";
 import { LocalPhotoStorage } from "@/lib/services/ingestion/local-photo-storage";
 import type { FoodVisionProvider, VisionResult } from "./provider";
 import { VisionProviderError } from "./provider";
@@ -38,7 +39,7 @@ export class OpenAiFoodVisionProvider implements FoodVisionProvider {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: process.env.OPENAI_VISION_MODEL || "gpt-4.1-mini",
+        ...foodModelOptions(process.env.OPENAI_VISION_MODEL),
         store: false,
         input: [{
           role: "user",

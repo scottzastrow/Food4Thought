@@ -233,8 +233,8 @@ deterministic stubs and labeled approximate nutrition.
 | Capability | Variables to set in `.env.local` | Where to get the credential |
 |---|---|---|
 | Real nutrition data (USDA FoodData Central) | `USDA_FDC_API_KEY` | Free key: https://fdc.nal.usda.gov/api-key-signup |
-| Real photo analysis (OpenAI vision) | `VISION_PROVIDER="openai"` + `OPENAI_API_KEY` (optional `OPENAI_VISION_MODEL`, default `gpt-4.1-mini`) | Paid key: https://platform.openai.com/api-keys |
-| AI-assisted USDA match selection | `USDA_MATCH_SELECTOR="openai"` + `OPENAI_API_KEY` (optional `OPENAI_MATCH_MODEL`) | Same OpenAI key |
+| Real photo analysis (OpenAI vision) | `VISION_PROVIDER="openai"` + `OPENAI_API_KEY` (optional `OPENAI_VISION_MODEL`, default `gpt-6-luna`) | Paid key: https://platform.openai.com/api-keys |
+| AI-assisted USDA match selection | `USDA_MATCH_SELECTOR="openai"` + `OPENAI_API_KEY` (optional `OPENAI_MATCH_MODEL`, default `gpt-6-luna`) | Same OpenAI key |
 | Admin review UI (`/admin/food-mappings`) | `ADMIN_REVIEW_TOKEN` — any shared secret you invent | You choose it |
 | Restaurant nutrition provider | `RESTAURANT_NUTRITION_API_BASE_URL` + `RESTAURANT_NUTRITION_API_KEY` | Vendor-specific; unset = offline behavior |
 
@@ -313,3 +313,19 @@ a production PostgreSQL database, `prisma migrate deploy`, `npm run db:seed`, an
 Cloud** with `INNGEST_EVENT_KEY`/`INNGEST_SIGNING_KEY` pointing at the public
 `/api/inngest` endpoint. Production credentials are the operator's own — never a developer's
 local keys.
+
+### Updating an existing Linux build
+
+The opt-in [provider check](../README.md#verify-both-ai-providers) runs against the
+configured OpenAI project. It requires both providers enabled and makes up to two
+billable requests. No photo from the installation is used.
+
+For this model-only change, an existing clean Linux installation with the locked
+dependencies already installed can run `bash scripts/stage-ai-update.sh` as the app
+owner after pulling the reviewed commit. It runs the provider check and a production
+build in a temporary checkout. It reuses installed modules and links the service's
+Next.js environment files. Neither provider failure nor build failure replaces the
+running build. On success, it moves the previous build to the printed backup path
+and installs the checked build. Restart only the Food4Thought service and confirm
+`/scan` loads. If the new service cannot start, move the new `.next` aside,
+restore the printed backup directory as `.next`, and restart the same service.

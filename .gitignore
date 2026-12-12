@@ -21,3 +21,7 @@ tsconfig.tsbuildinfo
 
 # Private, locally stored meal photos
 data/
+
+# Private staged and previous production builds
+/.next-stage.*/
+/.next-backup.*/
